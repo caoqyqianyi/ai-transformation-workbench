@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aitw"
+version = "1.0.0"
+description = "From business problem to funded AI use case: a reproducible portfolio review."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "caoqyqianyi" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://caoqyqianyi.github.io/ai-transformation-workbench/"
+
+[project.scripts]
+aitw = "aitw.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

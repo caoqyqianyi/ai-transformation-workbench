@@ -1,0 +1,101 @@
+{
+  "currency": "EUR",
+  "currency_symbol": "€",
+  "discount_rate": 0.08,
+  "npv_years": 3,
+  "ramp_curve": [
+    0.35,
+    0.75,
+    1.0
+  ],
+  "weights": {
+    "value": 0.4,
+    "feasibility": 0.2,
+    "data_readiness": 0.15,
+    "strategic_fit": 0.15,
+    "speed": 0.1
+  },
+  "tiers": {
+    "A": 0.79,
+    "B": 0.68
+  },
+  "tier_labels": {
+    "A": "Fund now",
+    "B": "Prove in a pilot",
+    "C": "Park and re-assess"
+  },
+  "speed_horizon_months": 18,
+  "rollout": {
+    "min_population": 1000000,
+    "weights": {
+      "readiness": 0.65,
+      "scale": 0.35
+    },
+    "readiness_inputs": {
+      "lpi": 0.4,
+      "internet": 0.3,
+      "gdp_pc": 0.3
+    },
+    "wave_shares": [
+      0.25,
+      0.4,
+      0.35
+    ],
+    "wave_labels": {
+      "1": "Wave 1 — anchor markets",
+      "2": "Wave 2 — scale",
+      "3": "Wave 3 — selective"
+    }
+  },
+  "policy_note": "Tier cut-offs are a management policy parameter, not a data-derived result. Change them and the portfolio re-sorts; the underlying NPVs do not move.",
+  "policy_scenarios": {
+    "base": {
+      "label": "As written",
+      "payback_cap": 24,
+      "tiers": {
+        "A": 0.79,
+        "B": 0.68
+      },
+      "weights": {
+        "value": 0.4,
+        "feasibility": 0.2,
+        "data_readiness": 0.15,
+        "strategic_fit": 0.15,
+        "speed": 0.1
+      },
+      "note": "The policy in this brief: value carries 40% of the score, nothing pays back beyond 24 months and is still funded, and the funding bar sits at 0.79."
+    },
+    "tight": {
+      "label": "Tight capital",
+      "payback_cap": 12,
+      "tiers": {
+        "A": 0.8,
+        "B": 0.72
+      },
+      "weights": {
+        "value": 0.35,
+        "feasibility": 0.25,
+        "data_readiness": 0.15,
+        "strategic_fit": 0.15,
+        "speed": 0.1
+      },
+      "note": "If the CFO wants the cash back inside a year: payback tolerance drops to 12 months, feasibility gains weight, and the bar rises to 0.80."
+    },
+    "growth": {
+      "label": "Growth",
+      "payback_cap": 36,
+      "tiers": {
+        "A": 0.78,
+        "B": 0.66
+      },
+      "weights": {
+        "value": 0.5,
+        "feasibility": 0.15,
+        "data_readiness": 0.1,
+        "strategic_fit": 0.15,
+        "speed": 0.1
+      },
+      "note": "If the mandate is share of wallet rather than cash discipline: value counts for half the score, 36 months of payback is tolerated, and the bar falls to 0.78."
+    }
+  }
+}

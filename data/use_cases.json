@@ -1,0 +1,566 @@
+{
+  "portfolio": {
+    "title": "AI use-case portfolio — parcel & logistics operator",
+    "baseline_year": 2027,
+    "currency": "EUR",
+    "disclaimer": "Every monetary input below is an illustrative modelling assumption, calibrated to the order of magnitude of a global parcel and logistics operator. No non-public DHL Group data is used. The point of the artefact is the method and the traceability of the numbers, not the numbers themselves."
+  },
+  "use_cases": [
+    {
+      "id": "UC-01",
+      "name": "Delivery ETA prediction and proactive customer communication",
+      "domain": "Customer experience",
+      "problem": "Customers contact the service centre because they do not know when a parcel will arrive, and a share of first delivery attempts fails because the recipient is absent.",
+      "users": "Customer service agents, recipients, delivery operations",
+      "ai_type": "Supervised regression on event streams, plus templated generation",
+      "kpis": [
+        "Contacts per 100 parcels",
+        "First-attempt success rate",
+        "NPS"
+      ],
+      "value_drivers": [
+        {
+          "label": "Contact deflection",
+          "volume": 2400000,
+          "unit_value_eur": 2.1,
+          "unit": "contacts/yr"
+        },
+        {
+          "label": "Avoided failed attempts",
+          "volume": 1200000,
+          "unit_value_eur": 1.8,
+          "unit": "parcels/yr"
+        }
+      ],
+      "adoption_at_scale": 0.65,
+      "build_cost_eur": 3200000,
+      "run_cost_eur_yr": 550000,
+      "data_readiness": 4,
+      "feasibility": 3,
+      "strategic_fit": 5,
+      "time_to_value_months": 7,
+      "geospatial": false,
+      "dependencies": [
+        "Scan-event stream (near real time)",
+        "Customer contact tagging",
+        "Notification platform"
+      ],
+      "risks": [
+        "ETA accuracy degrades in peak season",
+        "Channel-specific communication consent"
+      ],
+      "short": "ETA prediction and comms",
+      "division": "Express"
+    },
+    {
+      "id": "UC-02",
+      "name": "Dynamic route optimisation and stop batching",
+      "domain": "Network operations",
+      "problem": "Static route plans do not absorb same-day volume shocks, so driver hours and kilometres are spent on a plan that is already wrong by mid-morning.",
+      "users": "Depot managers, dispatch planners, delivery drivers",
+      "ai_type": "Combinatorial optimisation with learned travel times",
+      "kpis": [
+        "Stops per driver hour",
+        "Km per parcel",
+        "Cost per stop"
+      ],
+      "value_drivers": [
+        {
+          "label": "Driver hours released",
+          "volume": 620000,
+          "unit_value_eur": 36.0,
+          "unit": "hours/yr"
+        },
+        {
+          "label": "Fuel and mileage",
+          "volume": 3400000,
+          "unit_value_eur": 0.34,
+          "unit": "km/yr"
+        }
+      ],
+      "adoption_at_scale": 0.5,
+      "build_cost_eur": 6500000,
+      "run_cost_eur_yr": 1600000,
+      "data_readiness": 3,
+      "feasibility": 3,
+      "strategic_fit": 5,
+      "time_to_value_months": 11,
+      "geospatial": true,
+      "dependencies": [
+        "Historical GPS traces",
+        "Depot geofences",
+        "Dispatch system integration"
+      ],
+      "risks": [
+        "Driver acceptance and works council dialogue",
+        "Latency of mobile connectivity in depots"
+      ],
+      "short": "Route optimisation",
+      "division": "Express",
+      "spatial_method": "Road-graph routing with distance-time matrices across 40k stops; spatial partitioning of the delivery day into batches."
+    },
+    {
+      "id": "UC-03",
+      "name": "Pickup-point demand forecasting and siting (GeoAI)",
+      "domain": "Network design",
+      "problem": "Parcel locker and pickup-point placement is decided per request rather than per catchment, so some sites run idle while dense catchments stay underserved.",
+      "users": "Network planning, real-estate and site acquisition, regional operations",
+      "ai_type": "Spatial demand model with gradient-boosted regressors on grid features",
+      "kpis": [
+        "Parcels per locker per day",
+        "Population within 1 km of a pickup point",
+        "Site payback"
+      ],
+      "value_drivers": [
+        {
+          "label": "Incremental parcels via better siting",
+          "volume": 4200000,
+          "unit_value_eur": 0.55,
+          "unit": "parcels/yr"
+        },
+        {
+          "label": "Idle capacity cost avoided",
+          "volume": 1,
+          "unit_value_eur": 1100000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.6,
+      "build_cost_eur": 1400000,
+      "run_cost_eur_yr": 350000,
+      "data_readiness": 3,
+      "feasibility": 4,
+      "strategic_fit": 4,
+      "time_to_value_months": 9,
+      "geospatial": true,
+      "dependencies": [
+        "Open geodata (population grid, POI)",
+        "Site master data with coordinates",
+        "Parcel volumes by address"
+      ],
+      "risks": [
+        "Address-level volume bias",
+        "Host partner contracts constrain siting"
+      ],
+      "short": "Pickup-point siting",
+      "division": "Post & Parcel Germany",
+      "spatial_method": "Isochrone catchments and demand-surface clustering on a hexagonal grid, then a siting optimiser over candidate parcel points."
+    },
+    {
+      "id": "UC-04",
+      "name": "Address quality and geocoding normalisation",
+      "domain": "Data foundation",
+      "problem": "Address strings arrive in dozens of shapes; bad matches cause failed deliveries and manual rework before a parcel ever moves.",
+      "users": "Sorting centres, customer service, master data team",
+      "ai_type": "Entity resolution and probabilistic address matching",
+      "kpis": [
+        "Geocode match rate",
+        "Manual correction hours",
+        "Failed deliveries due to address"
+      ],
+      "value_drivers": [
+        {
+          "label": "Failed deliveries avoided",
+          "volume": 900000,
+          "unit_value_eur": 3.4,
+          "unit": "parcels/yr"
+        },
+        {
+          "label": "Manual correction hours",
+          "volume": 120000,
+          "unit_value_eur": 32.0,
+          "unit": "hours/yr"
+        }
+      ],
+      "adoption_at_scale": 0.75,
+      "build_cost_eur": 2200000,
+      "run_cost_eur_yr": 450000,
+      "data_readiness": 4,
+      "feasibility": 4,
+      "strategic_fit": 4,
+      "time_to_value_months": 5,
+      "geospatial": true,
+      "dependencies": [
+        "Address master data",
+        "Reference address register (open)",
+        "Label printing pipeline"
+      ],
+      "risks": [
+        "Country-specific address conventions",
+        "Silent quality regression without a labelled holdout"
+      ],
+      "short": "Address quality",
+      "division": "Group functions",
+      "spatial_method": "Batch geocoding and address matching against national reference data, conflating three geometry sources into one canonical location."
+    },
+    {
+      "id": "UC-05",
+      "name": "Hub volume forecasting for capacity planning",
+      "domain": "Network operations",
+      "problem": "Hub staffing and line-haul capacity are planned on last year's shape; deviations are absorbed with overtime and overflow trailers.",
+      "users": "Hub managers, transport planning, finance",
+      "ai_type": "Hierarchical time-series forecasting with exogenous drivers",
+      "kpis": [
+        "Forecast error (MAPE) at 7 days",
+        "Overtime hours",
+        "Overflow trailer count"
+      ],
+      "value_drivers": [
+        {
+          "label": "Overtime avoided",
+          "volume": 1,
+          "unit_value_eur": 1900000.0,
+          "unit": "programme/yr"
+        },
+        {
+          "label": "Line-haul reallocation",
+          "volume": 1,
+          "unit_value_eur": 2400000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.6,
+      "build_cost_eur": 2400000,
+      "run_cost_eur_yr": 650000,
+      "data_readiness": 3,
+      "feasibility": 3,
+      "strategic_fit": 5,
+      "time_to_value_months": 10,
+      "geospatial": false,
+      "dependencies": [
+        "Hub scan volumes",
+        "Promotion calendar",
+        "Labour planning system"
+      ],
+      "risks": [
+        "Forecast is only as good as the promotion feed",
+        "Change management in shift planning"
+      ],
+      "short": "Hub volume forecasting",
+      "division": "Supply Chain"
+    },
+    {
+      "id": "UC-06",
+      "name": "Claims and damage document intelligence",
+      "domain": "Customer experience",
+      "problem": "Damage claims arrive as photos, scans and free text, and each one is read by a person before it can be adjudicated.",
+      "users": "Claims handlers, finance, quality team",
+      "ai_type": "Document and image extraction with a vision-language model",
+      "kpis": [
+        "Handling minutes per claim",
+        "Straight-through rate",
+        "Leakage recovered"
+      ],
+      "value_drivers": [
+        {
+          "label": "Handling hours released",
+          "volume": 95000,
+          "unit_value_eur": 29.0,
+          "unit": "hours/yr"
+        },
+        {
+          "label": "Leakage recovered",
+          "volume": 1,
+          "unit_value_eur": 1400000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.55,
+      "build_cost_eur": 2000000,
+      "run_cost_eur_yr": 750000,
+      "data_readiness": 3,
+      "feasibility": 3,
+      "strategic_fit": 3,
+      "time_to_value_months": 8,
+      "geospatial": false,
+      "dependencies": [
+        "Claims archive with labels",
+        "Rules engine for payout bands",
+        "Document storage"
+      ],
+      "risks": [
+        "Extraction errors in adjudication need human review always",
+        "Personal data handling"
+      ],
+      "short": "Claims document AI",
+      "division": "Supply Chain"
+    },
+    {
+      "id": "UC-07",
+      "name": "Customs documentation automation",
+      "domain": "Cross-border",
+      "problem": "Each cross-border shipment carries a document set that is prepared and checked by hand, and one missing field stops the shipment at the border.",
+      "users": "Customs brokers, clearance teams, key accounts",
+      "ai_type": "Structured extraction with validation rules",
+      "kpis": [
+        "Documents auto-cleared",
+        "Dwell time at border",
+        "Penalties"
+      ],
+      "value_drivers": [
+        {
+          "label": "Broker hours released",
+          "volume": 88000,
+          "unit_value_eur": 34.0,
+          "unit": "hours/yr"
+        },
+        {
+          "label": "Dwell and penalty avoidance",
+          "volume": 1,
+          "unit_value_eur": 1200000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.5,
+      "build_cost_eur": 2600000,
+      "run_cost_eur_yr": 700000,
+      "data_readiness": 2,
+      "feasibility": 2,
+      "strategic_fit": 4,
+      "time_to_value_months": 14,
+      "geospatial": false,
+      "dependencies": [
+        "Tariff master data",
+        "Country-specific document templates",
+        "Broker workflow tool"
+      ],
+      "risks": [
+        "Regulatory variation by corridor",
+        "Liability if validation is wrong"
+      ],
+      "short": "Customs automation",
+      "division": "Global Forwarding, Freight"
+    },
+    {
+      "id": "UC-08",
+      "name": "Network design scenario simulation",
+      "domain": "Network design",
+      "problem": "Network questions (new hub, closed depot, changed cut-off) are answered with spreadsheets that cannot be re-run and cannot be defended in a board discussion.",
+      "users": "Network strategy, finance, board preparation",
+      "ai_type": "Simulation and surrogate models over a network digital twin",
+      "kpis": [
+        "Scenarios per quarter",
+        "Cost per parcel at design",
+        "Service level"
+      ],
+      "value_drivers": [
+        {
+          "label": "Line-haul and hub cost",
+          "volume": 1,
+          "unit_value_eur": 3100000.0,
+          "unit": "programme/yr"
+        },
+        {
+          "label": "Service-level improvement",
+          "volume": 1,
+          "unit_value_eur": 1600000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.4,
+      "build_cost_eur": 2800000,
+      "run_cost_eur_yr": 800000,
+      "data_readiness": 2,
+      "feasibility": 2,
+      "strategic_fit": 5,
+      "time_to_value_months": 15,
+      "geospatial": true,
+      "dependencies": [
+        "Network cost model",
+        "Flow data by lane",
+        "Geospatial base layer"
+      ],
+      "risks": [
+        "Depends on finance sign-off of the cost model",
+        "Long lead time before first decision"
+      ],
+      "short": "Network simulation",
+      "division": "Global Forwarding, Freight",
+      "spatial_method": "Graph simulation on the real network with a geospatial overlay, so a closed depot or a changed cut-off is a geometry question, not a spreadsheet."
+    },
+    {
+      "id": "UC-09",
+      "name": "Emissions and CSRD reporting analytics",
+      "domain": "Sustainability",
+      "problem": "Emissions factors have to be applied per shipment and per lane, and the numbers have to survive an audit.",
+      "users": "Sustainability team, controlling, external auditors",
+      "ai_type": "Rules plus estimation models for missing legs",
+      "kpis": [
+        "Shipments with measured emissions",
+        "Reporting effort in hours",
+        "Audit findings"
+      ],
+      "value_drivers": [
+        {
+          "label": "Reporting effort",
+          "volume": 38000,
+          "unit_value_eur": 45.0,
+          "unit": "hours/yr"
+        },
+        {
+          "label": "Fuel and CO2 reduction",
+          "volume": 1,
+          "unit_value_eur": 900000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.7,
+      "build_cost_eur": 1100000,
+      "run_cost_eur_yr": 300000,
+      "data_readiness": 3,
+      "feasibility": 4,
+      "strategic_fit": 4,
+      "time_to_value_months": 6,
+      "geospatial": false,
+      "dependencies": [
+        "Fuel and telematics data",
+        "GLEC-aligned emission factors",
+        "Lane master data"
+      ],
+      "risks": [
+        "Factor choice is auditable or it is worthless",
+        "Scope 3 supplier data gaps"
+      ],
+      "short": "Emissions reporting",
+      "division": "Express"
+    },
+    {
+      "id": "UC-10",
+      "name": "Contact-centre agent copilot",
+      "domain": "Customer experience",
+      "problem": "Agents search across a dozen systems mid-call, and new joiners take months to reach average handling time.",
+      "users": "Contact-centre agents, team leads, training",
+      "ai_type": "Retrieval-augmented assistant",
+      "kpis": [
+        "Average handling time",
+        "First-contact resolution",
+        "Ramp time for new agents"
+      ],
+      "value_drivers": [
+        {
+          "label": "Handling time reduction",
+          "volume": 1900000,
+          "unit_value_eur": 0.62,
+          "unit": "contacts/yr"
+        },
+        {
+          "label": "Training and ramp",
+          "volume": 1,
+          "unit_value_eur": 400000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.55,
+      "build_cost_eur": 700000,
+      "run_cost_eur_yr": 350000,
+      "data_readiness": 3,
+      "feasibility": 4,
+      "strategic_fit": 3,
+      "time_to_value_months": 5,
+      "geospatial": false,
+      "dependencies": [
+        "Knowledge base curation",
+        "Contact transcript archive",
+        "Agent desktop integration"
+      ],
+      "risks": [
+        "Inference cost scales with contact volume",
+        "Answer quality needs a feedback loop"
+      ],
+      "short": "Agent copilot",
+      "division": "eCommerce"
+    },
+    {
+      "id": "UC-11",
+      "name": "SME customer propensity and churn signals",
+      "domain": "Commercial",
+      "problem": "Small and medium customers are served reactively; the accounts most likely to leave are not visible until they have left.",
+      "users": "Field sales, account management, pricing",
+      "ai_type": "Gradient-boosted classification on account and shipment features",
+      "kpis": [
+        "Revenue at risk detected",
+        "Win-back rate",
+        "Share of wallet"
+      ],
+      "value_drivers": [
+        {
+          "label": "Retained contribution margin",
+          "volume": 38000000,
+          "unit_value_eur": 0.16,
+          "unit": "EUR revenue/yr"
+        },
+        {
+          "label": "Acquisition uplift",
+          "volume": 1,
+          "unit_value_eur": 2400000.0,
+          "unit": "programme/yr"
+        }
+      ],
+      "adoption_at_scale": 0.45,
+      "build_cost_eur": 2200000,
+      "run_cost_eur_yr": 500000,
+      "data_readiness": 2,
+      "feasibility": 3,
+      "strategic_fit": 4,
+      "time_to_value_months": 9,
+      "geospatial": false,
+      "dependencies": [
+        "CRM and shipment history",
+        "Sales territory model",
+        "Consent-compliant contact data"
+      ],
+      "risks": [
+        "Attribution is hard to prove",
+        "Sales adoption depends on territory incentives"
+      ],
+      "short": "SME churn signals",
+      "division": "Group functions"
+    },
+    {
+      "id": "UC-12",
+      "name": "Invoice and rate-audit anomaly detection",
+      "domain": "Finance",
+      "problem": "Freight invoices are paid against contracted rates that are rarely re-checked, and anomalies surface only in the annual audit.",
+      "users": "Accounts payable, procurement, controlling",
+      "ai_type": "Anomaly detection and rule mining on invoice lines",
+      "kpis": [
+        "Leakage identified",
+        "Audit coverage",
+        "Days to close"
+      ],
+      "value_drivers": [
+        {
+          "label": "Leakage recovered",
+          "volume": 1,
+          "unit_value_eur": 2700000.0,
+          "unit": "programme/yr"
+        },
+        {
+          "label": "Audit hours released",
+          "volume": 26000,
+          "unit_value_eur": 41.0,
+          "unit": "hours/yr"
+        }
+      ],
+      "adoption_at_scale": 0.65,
+      "build_cost_eur": 1200000,
+      "run_cost_eur_yr": 350000,
+      "data_readiness": 4,
+      "feasibility": 5,
+      "strategic_fit": 3,
+      "time_to_value_months": 4,
+      "geospatial": false,
+      "dependencies": [
+        "Invoice line data",
+        "Contract rate cards",
+        "AP workflow"
+      ],
+      "risks": [
+        "False positives erode trust quickly",
+        "Supplier relationship sensitivity"
+      ],
+      "short": "Invoice audit",
+      "division": "Group functions"
+    }
+  ]
+}

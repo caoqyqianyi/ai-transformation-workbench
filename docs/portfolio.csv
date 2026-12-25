@@ -1,0 +1,13 @@
+﻿rank,id,name,domain,tier,tier_label,score,npv_eur,build_cost_eur,run_cost_eur_yr,net_annual_value_eur,payback_months,roi_3y,time_to_value_months,adoption_at_scale,geospatial
+1,UC-04,Address quality and geocoding normalisation,Data foundation,A,Fund now,0.8570,6120302,2200000,450000,4725000,5.6,1.795,5,0.75,1
+2,UC-12,Invoice and rate-audit anomaly detection,Finance,A,Fund now,0.8505,2494214,1200000,350000,2097900,6.9,0.958,4,0.65,0
+3,UC-01,Delivery ETA prediction and proactive customer communication,Customer experience,A,Fund now,0.8259,4072560,3200000,550000,4130000,9.3,0.788,7,0.65,0
+4,UC-02,Dynamic route optimisation and stop batching,Network operations,A,Fund now,0.7989,11352110,6500000,1600000,10138000,7.7,0.884,11,0.5,1
+5,UC-09,Emissions and CSRD reporting analytics,Sustainability,B,Prove in a pilot,0.7882,1588910,1100000,300000,1527000,8.6,0.603,6,0.7,0
+6,UC-03,Pickup-point demand forecasting and siting (GeoAI),Network design,B,Prove in a pilot,0.7715,1586504,1400000,350000,1696000,9.9,0.454,9,0.6,1
+7,UC-05,Hub volume forecasting for capacity planning,Network operations,B,Prove in a pilot,0.7446,998557,2400000,650000,1930000,14.9,-0.068,10,0.6,0
+8,UC-11,SME customer propensity and churn signals,Commercial,B,Prove in a pilot,0.7220,3639179,2200000,500000,3316000,8.0,0.882,9,0.45,0
+9,UC-10,Contact-centre agent copilot,Customer experience,B,Prove in a pilot,0.7142,211976,700000,350000,517900,16.2,-0.379,5,0.55,0
+10,UC-06,Claims and damage document intelligence,Customer experience,B,Prove in a pilot,0.6871,703438,2000000,750000,1535250,15.6,-0.241,8,0.55,0
+11,UC-08,Network design scenario simulation,Network design,C,Park and re-assess,0.3067,-898217,2800000,800000,1080000,31.1,-0.564,15,0.4,1
+12,UC-07,Customs documentation automation,Cross-border,C,Park and re-assess,0.2822,-141769,2600000,700000,1396000,22.3,-0.376,14,0.5,0
