@@ -22,11 +22,11 @@ from .workplan import Workplan
 INK = "#202020"
 MUTED = "#717171"
 LINE = "#e3e3e3"
-ACCENT = "#d40511"
-TIER_COLOURS = {"A": "#d40511", "B": "#54585a", "C": "#bcbcbc"}
-PHASE_COLOURS = ["#f4cdd0", "#e9a0a5", "#d96b73", "#cd252d", "#9c0409"]
-WAVE_COLOURS = {1: "#d40511", 2: "#e2a24f", 3: "#f4e4c6"}
-NODATA = "#d7dde0"
+ACCENT = "#96493d"
+TIER_COLOURS = {"A": "#96493d", "B": "#6f6a63", "C": "#c6bfb5"}
+PHASE_COLOURS = ["#f3e2ce", "#dbb69b", "#b97e5f", "#92503d", "#6e332b"]
+WAVE_COLOURS = {1: "#a15a46", 2: "#c89a7c", 3: "#edd8be"}
+NODATA = "#e6e6e4"
 
 WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six",
          7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}
@@ -115,8 +115,8 @@ def positioning_matrix(rows: list[ScoredUseCase], width: int = 1000) -> str:
             cell_y = y + 4
             cell_w = col_w - 8
             cell_h = row_h - 8
-            tint = "#fdf1f2" if (band, col) == (0, 0) else "#ffffff"
-            stroke = "#f4cfd2" if (band, col) == (0, 0) else LINE
+            tint = "#faf3ea" if (band, col) == (0, 0) else "#ffffff"
+            stroke = "#d3e3e5" if (band, col) == (0, 0) else LINE
             parts.append(f'<rect x="{cell_x:.1f}" y="{cell_y:.1f}" width="{cell_w:.1f}" '
                          f'height="{cell_h:.1f}" fill="{tint}" stroke="{stroke}" stroke-width="1"/>')
 
@@ -136,7 +136,7 @@ def positioning_matrix(rows: list[ScoredUseCase], width: int = 1000) -> str:
                     f'data-geo="{int(row.use_case.geospatial)}" '
                     f'data-tip="{esc(tip)}">'
                     f'<rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w:.1f}" height="{pill_h}" '
-                    f'rx="2" fill="#ffffff" stroke="#e6e9ee"/>'
+                    f'rx="2" fill="#ffffff" stroke="#e6e9ee" class="pill-bg"/>'
                     f'<rect class="pill-accent" x="{pill_x:.1f}" y="{pill_y:.1f}" width="3" '
                     f'height="{pill_h}" fill="{colour}"/>'
                     f'<text x="{pill_x + 12:.1f}" y="{pill_y + 17:.1f}" class="pill-label">'
@@ -171,15 +171,16 @@ def value_bars(rows: list[ScoredUseCase], width: int = 1000) -> str:
 
     parts = [f'<svg viewBox="0 0 {width} {height}" class="chart" role="img" '
              f'aria-label="Three-year net present value by use case">']
-    parts.append(f'<text x="{width - 14}" y="{top - 14:.1f}" class="axis-label" '
-                 f'text-anchor="end">payback</text>')
-    parts.append(f'<text x="{bar_left:.1f}" y="{top - 14:.1f}" class="axis-label">'
+    parts.append(f'<text x="{width - 14}" y="{top - 14:.1f}" class="axis-label sortable" '
+                 f'text-anchor="end" data-sort="payback" data-label="payback">payback</text>')
+    parts.append(f'<text x="{bar_left:.1f}" y="{top - 14:.1f}" class="axis-label sortable is-sorted" '
+                 f'data-sort="npv" data-label="3-year net present value">'
                  f'3-year net present value</text>')
 
     zero_x = sx(0.0)
     for index, row in enumerate(ordered):
         y = top + index * row_h
-        bar_y = y + 6
+        bar_y = 6
         bar_h = row_h - 14
         x1 = sx(row.npv / 1e6)
         width_px = max(abs(x1 - zero_x), 1.2)
@@ -188,7 +189,10 @@ def value_bars(rows: list[ScoredUseCase], width: int = 1000) -> str:
         tip = (f"<b>{esc(row.use_case.name)}</b><br>NPV {eur(row.npv)} · build "
                f"{eur(row.profile.build_cost)}<br>Payback {row.profile.payback_months:.1f} months · "
                f"ROI over three years {row.profile.roi_3y * 100:.0f}%")
-        parts.append(f'<text x="{label_w - 14:.1f}" y="{y + bar_h / 1.6:.1f}" class="row-label" '
+        parts.append(f'<g class="brow" data-id="{esc(row.use_case.id)}" data-npv="{row.npv:.2f}" '
+                     f'data-payback="{row.profile.payback_months:.3f}" '
+                     f'data-score="{row.score:.4f}" transform="translate(0,{y:.1f})">')
+        parts.append(f'<text x="{label_w - 14:.1f}" y="{bar_h / 1.6:.1f}" class="row-label" '
                      f'text-anchor="end">{esc(row.use_case.short)}</text>')
         parts.append(
             f'<rect x="{left_x:.1f}" y="{bar_y:.1f}" width="{width_px:.1f}" height="{bar_h:.1f}" '
@@ -200,10 +204,11 @@ def value_bars(rows: list[ScoredUseCase], width: int = 1000) -> str:
             label_x, anchor = min(x1 + 8, width - 120), "start"
         else:
             label_x, anchor = zero_x + 8, "start"
-        parts.append(f'<text x="{label_x:.1f}" y="{y + bar_h / 1.6:.1f}" class="bar-value" '
+        parts.append(f'<text x="{label_x:.1f}" y="{bar_h / 1.6:.1f}" class="bar-value" '
                      f'text-anchor="{anchor}">{eur(row.npv)}</text>')
-        parts.append(f'<text x="{width - 14}" y="{y + bar_h / 1.6:.1f}" class="bar-meta" '
+        parts.append(f'<text x="{width - 14}" y="{bar_h / 1.6:.1f}" class="bar-meta" '
                      f'text-anchor="end">{row.profile.payback_months:.0f} mo</text>')
+        parts.append('</g>')
 
     parts.append(f'<line x1="{zero_x:.1f}" y1="{top - 6:.1f}" x2="{zero_x:.1f}" '
                  f'y2="{top + row_h * len(ordered) - 4:.1f}" stroke="{MUTED}" stroke-width="1"/>')
@@ -239,6 +244,9 @@ def gantt(plans: list[Workplan], rows: list[ScoredUseCase], width: int = 1000) -
     for index, plan in enumerate(plans):
         row = by_id[plan.use_case_id]
         y = top + index * row_h
+        parts.append(f'<g class="grow" data-id="{esc(row.use_case.id)}">')
+        parts.append(f'<rect class="grow-bg" x="0" y="{y - 1:.1f}" width="{width}" '
+                     f'height="{row_h:.1f}" fill="#faf3ea" opacity="0"/>')
         parts.append(f'<text x="{label_w}" y="{y + 15:.1f}" class="row-label" text-anchor="end">'
                      f'{esc(row.use_case.short)}</text>')
         for phase_index, phase in enumerate(plan.phases):
@@ -252,6 +260,7 @@ def gantt(plans: list[Workplan], rows: list[ScoredUseCase], width: int = 1000) -
                          f'data-geo="{int(row.use_case.geospatial)}" data-tip="{esc(tip)}"/>')
             parts.append(f'<circle cx="{x1:.1f}" cy="{y + 14.5:.1f}" r="2.4" fill="#ffffff" '
                          f'stroke="#202020" stroke-width="1"/>')
+        parts.append('</g>')
 
     parts.append(f'<text x="{(timeline_left + timeline_right) / 2:.1f}" y="{height - 14:.1f}" '
                  f'class="axis-label" text-anchor="middle">months from kick-off</text>')
@@ -384,8 +393,8 @@ def narrative(rows: list[ScoredUseCase], market_count: int, wave_counts: dict[in
 
 
 CSS = """
-:root{--ink:#202020;--muted:#717171;--line:#e3e3e3;--soft:#f6f6f6;
---red:#d40511;--red-dark:#b1040e;--yellow:#ffcc00;--max:1280px}
+:root{--ink:#211f1c;--muted:#7a736b;--line:#e8e2d9;--soft:#faf6ef;
+--accent:#96493d;--accent-dark:#7a3830;--accent-tint:#f7ebe6;--hero:#f6e5bc;--max:1280px}
 *{box-sizing:border-box}
 img,svg{max-width:100%}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -399,35 +408,35 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
 .site{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .site .wrap{display:flex;align-items:center;justify-content:space-between;gap:40px;height:94px}
 .brand{display:flex;flex-direction:column;gap:4px;text-decoration:none;line-height:1}
-.brand .b1{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.brand .b1{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .brand .b2{font-size:15px;font-weight:700;letter-spacing:.005em;text-transform:uppercase;color:var(--ink)}
 .nav{display:flex;align-items:center;gap:24px;font-size:13.5px}
 .nav a{color:var(--ink);text-decoration:none;padding:5px 0;border-bottom:2px solid transparent;transition:.15s}
-.nav a:hover{color:var(--red);border-bottom-color:var(--red)}
-.nav a.is-active{border-bottom-color:var(--red)}
-.nav a.cta{color:var(--red);font-weight:700}
+.nav a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.nav a.is-active{border-bottom-color:var(--accent)}
+.nav a.cta{color:var(--accent);font-weight:700}
 
 /* ---- hero ---- */
-.hero{background:var(--yellow);padding:70px 0 0}
+.hero{background:var(--hero);padding:70px 0 0}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:72px;align-items:start}
-.hero-meta{border-top:2px solid #202020;padding-top:18px;margin-top:4px}
+.hero-meta{border-top:2px solid rgba(33,31,28,.85);padding-top:18px;margin-top:4px}
 .hm-h{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-color:rgba(0,0,0,.66)}
+color:rgba(33,31,28,.62)}
 .hero-meta dl{margin:0}
 .hero-meta dl>div{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:11px 0;
-border-top:1px solid rgba(0,0,0,.15)}
+border-top:1px solid rgba(33,31,28,.16)}
 .hero-meta dl>div:first-child{border-top:0;padding-top:4px}
 .hero-meta dt{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-color:rgba(0,0,0,.6);padding-top:2px}
-.hero-meta dd{margin:0;font-size:13.5px;line-height:1.45;color:#202020}
+color:rgba(33,31,28,.58);padding-top:2px}
+.hero-meta dd{margin:0;font-size:13.5px;line-height:1.45;color:#211f1c}
 .hero-eyebrow{margin:0 0 30px;font-size:11px;font-weight:700;letter-spacing:.16em;
-text-transform:uppercase;color:#202020}
+text-transform:uppercase;color:rgba(33,31,28,.7)}
 .hero h1{margin:0 0 28px;font-size:clamp(32px,4.4vw,60px);line-height:1.02;
-letter-spacing:-.022em;font-weight:700;text-transform:uppercase;color:#fff}
-.hero-lede{margin:0;max-width:56ch;font-size:18px;line-height:1.55;color:#202020}
+letter-spacing:-.022em;font-weight:700;text-transform:uppercase;color:#211f1c}
+.hero-lede{margin:0;max-width:56ch;font-size:18px;line-height:1.55;color:rgba(33,31,28,.86)}
 .hero-lede strong{font-weight:700}
 .crumbs{display:flex;gap:9px;align-items:center;padding-top:42px;padding-bottom:16px;
-font-size:12px;color:var(--red)}
+font-size:12px;color:rgba(33,31,28,.66)}
 .crumbs .sep{opacity:.55}
 
 /* ---- section furniture ---- */
@@ -436,8 +445,8 @@ section{padding:84px 0;border-top:1px solid var(--line);scroll-margin-top:96px}
 section.intro{border-top:0;padding:72px 0 80px}
 section.band{background:var(--soft)}
 .eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 20px;font-size:11px;
-font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
-.eyebrow::before{content:"";display:block;flex:none;width:28px;height:2px;background:var(--red)}
+font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";display:block;flex:none;width:28px;height:2px;background:var(--accent)}
 .display{margin:0;font-size:clamp(27px,2.9vw,40px);line-height:1.1;letter-spacing:-.018em;font-weight:300}
 .display-lg{font-size:clamp(31px,3.7vw,50px);letter-spacing:-.022em}
 .dek{margin:22px 0 34px;max-width:72ch;font-size:17px;line-height:1.6;color:#4a4a4a}
@@ -455,7 +464,7 @@ letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .quote{background:var(--soft);border-top:1px solid var(--line);padding:72px 0}
 .quote blockquote{margin:0;max-width:30ch;font-size:clamp(24px,2.9vw,38px);line-height:1.24;
 font-weight:300;letter-spacing:-.02em;text-wrap:balance}
-.quote blockquote span{color:var(--red)}
+.quote blockquote span{color:var(--accent)}
 .quote cite{display:block;margin-top:24px;font-size:11px;font-style:normal;letter-spacing:.16em;
 text-transform:uppercase;color:var(--muted)}
 
@@ -468,6 +477,19 @@ text{font-family:inherit}
 .tick{font-size:11.5px;fill:#9a9a9a}
 .axis-label{font-size:11.5px;fill:var(--muted);letter-spacing:.03em}
 .row-label{font-size:12.5px;fill:var(--ink)}
+.brow{transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.axis-label.sortable{cursor:pointer;transition:fill .18s ease}
+.axis-label.sortable:hover{fill:var(--accent)}
+.axis-label.is-sorted{fill:var(--ink);font-weight:700}
+.grow .grow-bg{transition:opacity .18s ease}
+.grow:hover .grow-bg{opacity:1}
+.pill-bg{transition:stroke .18s ease,fill .18s ease}
+.pill.hl .pill-bg{stroke:var(--accent);fill:#fbf4ee}
+.pill.hl .pill-label{fill:var(--accent)}
+.brow.hl .row-label,.brow.hl .bar-value,.brow.hl .bar-meta{fill:var(--accent)}
+rect.bar.hl{stroke:var(--ink);stroke-width:1.1;paint-order:stroke}
+.card.hl{box-shadow:0 0 0 1px var(--accent)}
+@media (prefers-reduced-motion:reduce){.brow,.grow .grow-bg,.pill-bg,.bar,.country{transition:none}}
 .row-title{font-size:12.5px;fill:var(--ink);font-weight:700}
 .row-sub{font-size:10.5px;fill:var(--muted)}
 .col-title{font-size:11.5px;fill:var(--muted);letter-spacing:.08em;font-weight:700}
@@ -486,9 +508,9 @@ padding:8px 0 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transpare
 color:#8b8b8b;cursor:pointer;transition:color .14s,border-color .14s}
 .filters button:hover,.policy button:hover,.lens button:hover{color:var(--ink)}
 .filters button:focus-visible,.policy button:focus-visible,.lens button:focus-visible{
-outline:2px solid var(--red);outline-offset:3px}
+outline:2px solid var(--accent);outline-offset:3px}
 .filters button[aria-pressed="true"],.policy button[aria-pressed="true"],
-.lens button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
+.lens button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
 .count{margin-left:auto;font-size:12px;color:var(--muted)}
 .policy-note{margin:0 0 26px;font-size:12.5px;line-height:1.5;color:var(--muted);max-width:70ch}
 .lens{margin:0 0 14px}
@@ -503,11 +525,11 @@ letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .geo-row{display:grid;grid-template-columns:88px minmax(0,1fr) 116px;gap:20px;
 padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:background .15s}
 .geo-row:hover{background:#fbfafa}
-.geo-id{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--red);
+.geo-id{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent);
 font-variant-numeric:tabular-nums}
 .geo-name{margin:0;font-size:15.5px;font-weight:700;line-height:1.35}
 .geo-link{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
-.geo-link:hover{color:var(--red);border-bottom-color:var(--red)}
+.geo-link:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .geo-method{margin:5px 0 0;font-size:13px;line-height:1.5;color:#5c5c5c}
 .geo-npv{font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;
 white-space:nowrap}
@@ -518,7 +540,7 @@ letter-spacing:.06em;text-transform:uppercase}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:10px}
 .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);padding:26px 26px 22px;
 scroll-margin-top:96px;transition:box-shadow .5s}
-.card.flash{box-shadow:0 0 0 2px var(--red)}
+.card.flash{box-shadow:0 0 0 2px var(--accent)}
 .card.hide{display:none}
 .card-head{display:flex;gap:16px;align-items:flex-start}
 .rank{padding-top:5px;min-width:22px;font-size:12px;color:#b9b9b9;font-variant-numeric:tabular-nums}
@@ -526,10 +548,10 @@ scroll-margin-top:96px;transition:box-shadow .5s}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .chip{padding:4px 9px;border:1px solid var(--line);font-size:10.5px;font-weight:700;
 letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.chip.tier-a{background:#fdecee;border-color:#f5cdd1;color:var(--red-dark)}
+.chip.tier-a{background:var(--accent-tint);border-color:#e6cfc6;color:var(--accent-dark)}
 .chip.tier-b{background:#f0f0f0;border-color:#dedede;color:#3e4247}
 .chip.tier-c{background:#fafafa;border-color:#e9e9e9;color:#8c8c8c}
-.chip.geo{background:#fff8dd;border-color:#f0dda0;color:#6b5a08}
+.chip.geo{background:#ffffff;border-color:#d9cabf;color:var(--accent-dark)}
 .problem{margin:16px 0 18px;font-size:14.5px;line-height:1.55;color:#3f3f3f}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin:0 0 16px;padding:16px 0;
 border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -539,7 +561,7 @@ border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .facts .sub{font-size:11px;font-weight:400;color:var(--muted)}
 .rationale{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}
 details{margin-top:auto}
-summary{cursor:pointer;padding:4px 0;font-size:13px;color:var(--red);list-style:none}
+summary{cursor:pointer;padding:4px 0;font-size:13px;color:var(--accent);list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:" +";color:var(--muted)}
 details[open] summary::after{content:" –"}
@@ -615,7 +637,7 @@ body[data-filter="geo"] .bar:not([data-geo="1"]){opacity:.15}
   .hero{padding-top:48px}
   .hero-grid{grid-template-columns:1fr;gap:34px}
   .hero-meta{max-width:420px;margin-bottom:8px}
-  .hero-meta dl>div:last-child{border-bottom:1px solid rgba(0,0,0,.15)}
+  .hero-meta dl>div:last-child{border-bottom:1px solid rgba(33,31,28,.16)}
   .method-grid{grid-template-columns:1fr;gap:34px}
   .quote{padding:52px 0}
 }
@@ -798,6 +820,60 @@ JS = """
     b.addEventListener('click',function(){ lens(b.getAttribute('data-lens')); });
   });
 
+  /* ---------- the value chart re-ranks itself ---------- */
+  var browRows=[].slice.call(document.querySelectorAll('.brow'));
+  var ROW_H=34, ROW_TOP=28, sortState={key:'npv',dir:-1};
+  if(browRows.length){
+    var t0=String(browRows[0].getAttribute('transform')||'');
+    if(t0.indexOf(',')>-1) ROW_TOP=parseFloat(t0.slice(t0.indexOf(',')+1).replace(')',''))||28;
+  }
+  function paintHeads(){
+    [].forEach.call(document.querySelectorAll('.axis-label.sortable'),function(h){
+      var on=h.getAttribute('data-sort')===sortState.key, base=h.getAttribute('data-label')||'';
+      h.classList.toggle('is-sorted',on);
+      h.textContent=base+(on?(sortState.dir<0?' \u2193':' \u2191'):' \u21c5');
+    });
+  }
+  function sortBars(key){
+    if(!browRows.length) return;
+    sortState.dir=(key===sortState.key)?-sortState.dir:(key==='payback'?1:-1);
+    sortState.key=key;
+    browRows.slice().sort(function(a,b){
+      return sortState.dir*(parseFloat(a.getAttribute('data-'+key))-parseFloat(b.getAttribute('data-'+key)));
+    }).forEach(function(g,i){ g.setAttribute('transform','translate(0,'+(ROW_TOP+i*ROW_H)+')'); });
+    paintHeads();
+  }
+  [].forEach.call(document.querySelectorAll('.axis-label.sortable'),function(h){
+    h.addEventListener('click',function(){ sortBars(h.getAttribute('data-sort')); });
+  });
+  paintHeads();
+
+  /* ---------- one case, one colour, in every view at once ---------- */
+  var hlId=null;
+  function paintHL(id){
+    if(id===hlId) return;
+    if(hlId){ [].forEach.call(document.querySelectorAll('[data-id="'+hlId+'"]'),function(el){ el.classList.remove('hl'); }); }
+    hlId=id;
+    if(id){ [].forEach.call(document.querySelectorAll('[data-id="'+id+'"]'),function(el){ el.classList.add('hl'); }); }
+  }
+  document.addEventListener('mouseover',function(e){
+    var host=e.target&&e.target.closest?e.target.closest('[data-id]'):null;
+    paintHL(host?host.getAttribute('data-id'):null);
+  });
+  document.addEventListener('mouseout',function(e){ if(!e.relatedTarget) paintHL(null); });
+
+  /* ---------- any figure can send you to its card ---------- */
+  document.addEventListener('click',function(e){
+    var host=e.target&&e.target.closest?e.target.closest('[data-id]'):null;
+    if(!host||host.closest('.card')) return;
+    var id=host.getAttribute('data-id'), card=document.getElementById(id);
+    if(!card||!card.classList.contains('card')) return;
+    var detail=card.querySelector('details'); if(detail) detail.open=true;
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+    card.classList.add('flash');
+    setTimeout(function(){ card.classList.remove('flash'); },1800);
+  });
+
   /* ---------- active section in the masthead ---------- */
   var navLinks=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));
   var navTargets=navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
@@ -819,6 +895,11 @@ JS = """
     lensName:function(){ return body.getAttribute('data-lens'); },
     tier:function(id){ var c=cardEls[id]; return c?c.getAttribute('data-tier'):null; },
     funded:function(){ return document.getElementById('kpi-count').textContent; },
+    sort:function(){ return sortState.key+(sortState.dir<0?'-':'+'); },
+    order:function(){ return browRows.slice().sort(function(a,b){
+      return parseFloat(a.getAttribute('transform').split(',')[1])-parseFloat(b.getAttribute('transform').split(',')[1]);
+    }).map(function(g){ return g.getAttribute('data-id'); }); },
+    hl:function(){ return hlId; },
     run:function(key){ applyPolicy(key); return body.getAttribute('data-policy'); },
     lens:function(name){ lens(name); return document.getElementById('legend-wave').hidden; }
   };
@@ -911,7 +992,7 @@ def render(
         {
             "tier": TIER_COLOURS,
             "wave": {str(k): v for k, v in WAVE_COLOURS.items()},
-            "ramp": ["#fbe6e7", "#f4c0c3", "#e58a90", "#cf2b33", "#9c0409"],
+            "ramp": ["#f7ebe6", "#e8cdc1", "#c99b88", "#a86753", "#7a3830"],
             "labels": assumptions.tier_labels,
             "currency": assumptions.currency_symbol,
         },
@@ -944,9 +1025,9 @@ def render(
       <span class="b2">AI transformation review</span>
     </a>
     <nav class="nav">
-      <a href="#portrait">At a glance</a>
+      <a href="#geospatial">Geography</a>
       <a href="#value">Value</a>
-      <a href="#geospatial">Geospatial</a>
+      <a href="#portrait">Portfolio</a>
       <a href="#cases">Cases</a>
       <a href="#roadmap">Roadmap</a>
       <a href="#method">Method</a>
@@ -1009,54 +1090,9 @@ def render(
     </div>
   </div>
 
-  <section id="portrait">
-    <div class="wrap">
-      <p class="eyebrow">01</p>
-      <h2 class="display">The portfolio at a glance</h2>
-      <p class="dek">Value on the vertical axis, delivery difficulty on the horizontal. The top-left cell
-      is where a case is both valuable and startable — and the single most valuable case is not in it.</p>
-      <div class="filters" role="group" aria-label="Filter use cases">
-        <button data-filter="all" aria-pressed="true">All twelve</button>
-        <button data-filter="A" aria-pressed="false">Fund now</button>
-        <button data-filter="B" aria-pressed="false">Prove in a pilot</button>
-        <button data-filter="C" aria-pressed="false">Park</button>
-        <button data-filter="geo" aria-pressed="false">Geospatial</button>
-        <span class="count" id="count"></span>
-      </div>
-      <figure>
-        {positioning_matrix(rows)}
-        <figcaption>Each cell holds the cases that fall in it, ranked by value. Hover any case for its
-        numbers. Difficulty combines delivery feasibility and data readiness on a five-point scale.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="value">
-    <div class="wrap">
-      <p class="eyebrow">02</p>
-      <h2 class="display">Where the value sits — and what policy does to it</h2>
-      <p class="dek">Ranked by three-year net present value, with payback printed at the right. Two cases
-      destroy value as currently scoped; they are shown, not hidden. Then move the policy: the NPVs stay
-      fixed, but the funding decision is a choice, so it should be a dial you can turn.</p>
-      <div class="policy" role="group" aria-label="Funding policy">
-        {policy_buttons}
-      </div>
-      <p class="policy-note"><strong id="policy-readout">{num_word(stats['tier_a_count'])} to fund ·
-      {eur(stats['tier_a_npv'])}</strong><br><span id="policy-note">{esc(first_spec.get('note', ''))}</span></p>
-      <figure>
-        {value_bars(rows)}
-        <div class="legend">{tier_legend}</div>
-        <figcaption>Discount rate {assumptions.discount_rate * 100:.0f}%, benefits ramped
-        {', '.join(f'{x * 100:.0f}%' for x in assumptions.ramp_curve)} over three years, run cost
-        deducted every year. Switching policy re-tiers the portfolio in place; it does not touch a
-        single euro of value.</figcaption>
-      </figure>
-    </div>
-  </section>
-
   <section id="geospatial">
     <div class="wrap">
-      <p class="eyebrow">03</p>
+      <p class="eyebrow">01</p>
       <h2 class="display">Where geography decides the answer</h2>
       <p class="dek">Four of the twelve cases cannot be sized without a spatial method — and they carry
       <strong>{geo_share * 100:.0f}% of the portfolio's present value</strong>. This is the part of the
@@ -1085,9 +1121,9 @@ def render(
           <span><i class="sw" style="background:{NODATA}"></i>Not assessed</span>
         </div>
         <div class="legend" id="legend-ramp" hidden>
-          <span><i class="sw" style="background:#fbe6e7"></i>lowest fifth</span>
-          <span><i class="sw" style="background:#e58a90"></i>middle</span>
-          <span><i class="sw" style="background:#9c0409"></i>highest fifth</span>
+          <span><i class="sw" style="background:#f7ebe6"></i>lowest fifth</span>
+          <span><i class="sw" style="background:#c99b88"></i>middle</span>
+          <span><i class="sw" style="background:#7a3830"></i>highest fifth</span>
           <span><i class="sw" style="background:{NODATA}"></i>Not assessed</span>
         </div>
         <div class="tablewrap">
@@ -1101,6 +1137,51 @@ def render(
         means: rollout wave, readiness score, or sheer population. Indicators: World Bank Open Data
         (CC BY 4.0), latest available year per country. Countries missing any input are left unassessed
         rather than imputed.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <p class="eyebrow">02</p>
+      <h2 class="display">Where the value sits — and what policy does to it</h2>
+      <p class="dek">Ranked by three-year net present value, with payback printed at the right. Two cases
+      destroy value as currently scoped; they are shown, not hidden. Then move the policy: the NPVs stay
+      fixed, but the funding decision is a choice, so it should be a dial you can turn.</p>
+      <div class="policy" role="group" aria-label="Funding policy">
+        {policy_buttons}
+      </div>
+      <p class="policy-note"><strong id="policy-readout">{num_word(stats['tier_a_count'])} to fund ·
+      {eur(stats['tier_a_npv'])}</strong><br><span id="policy-note">{esc(first_spec.get('note', ''))}</span></p>
+      <figure>
+        {value_bars(rows)}
+        <div class="legend">{tier_legend}</div>
+        <figcaption>Discount rate {assumptions.discount_rate * 100:.0f}%, benefits ramped
+        {', '.join(f'{x * 100:.0f}%' for x in assumptions.ramp_curve)} over three years, run cost
+        deducted every year. Switching policy re-tiers the portfolio in place; it does not touch a
+        single euro of value.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="portrait">
+    <div class="wrap">
+      <p class="eyebrow">03</p>
+      <h2 class="display">The portfolio at a glance</h2>
+      <p class="dek">Value on the vertical axis, delivery difficulty on the horizontal. The top-left cell
+      is where a case is both valuable and startable — and the single most valuable case is not in it.</p>
+      <div class="filters" role="group" aria-label="Filter use cases">
+        <button data-filter="all" aria-pressed="true">All twelve</button>
+        <button data-filter="A" aria-pressed="false">Fund now</button>
+        <button data-filter="B" aria-pressed="false">Prove in a pilot</button>
+        <button data-filter="C" aria-pressed="false">Park</button>
+        <button data-filter="geo" aria-pressed="false">Geospatial</button>
+        <span class="count" id="count"></span>
+      </div>
+      <figure>
+        {positioning_matrix(rows)}
+        <figcaption>Each cell holds the cases that fall in it, ranked by value. Hover any case for its
+        numbers. Difficulty combines delivery feasibility and data readiness on a five-point scale.</figcaption>
       </figure>
     </div>
   </section>

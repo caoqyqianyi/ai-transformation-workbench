@@ -25,7 +25,8 @@ Not a model and not a dashboard — the working method, written down as rules an
   years. Every euro traces to a line in `data/use_cases.json`.
 - **One decision rule** that can be re-tuned in front of you — three funding policies, live.
 - **A spatial spine.** Four cases cannot be sized without a spatial method, and they carry 57%
-  of the portfolio's value. Section 03 is where I earn my keep.
+  of the portfolio's value. It is section 01 of the brief, on purpose: I open with the part
+  of the work I can build myself.
 
 ## The numbers
 
@@ -41,17 +42,11 @@ Not a model and not a dashboard — the working method, written down as rules an
 
 ## What you can move on the page
 
-### 1. The decision rule
+The same twelve cases appear four times — as pills in the matrix, bars in the value chart, rows in
+the delivery timeline, cards in the register. They are wired to each other: hover a case anywhere
+and it marks itself in the other three views, click it and the card opens where you are standing.
 
-The NPVs are a fact about the business case; the funding call is a choice. Switch policy and the
-portfolio re-tiers in place — *as written* funds four, *tight capital* three, *growth* six — and
-the headline, the bars and every case card follow.
-
-<p align="center">
-  <img src="docs/shot-policy.png" alt="Value ranked by NPV with the policy switch" width="100%">
-</p>
-
-### 2. The geography
+### 1. The geography — section 01
 
 Four cases name the spatial method they need — batch geocoding and reference matching, road-graph
 routing over ~40k stops, isochrone catchments on a hex grid, network simulation on real geometry.
@@ -63,7 +58,19 @@ with a lens switch between **rollout wave**, **readiness score** and **populatio
   <img src="docs/shot-map.png" alt="Rollout waves by market, with lens switch" width="100%">
 </p>
 
-### 3. The delivery plan
+### 2. The decision rule — section 02
+
+The NPVs are a fact about the business case; the funding call is a choice. Switch policy and the
+portfolio re-tiers in place — *as written* funds four, *tight capital* three, *growth* six — and
+the headline, the bars and every case card follow. Click the `3-year net present value` or
+`payback` column header and the table re-ranks itself: payback order is a different order of
+business, and seeing both is the point.
+
+<p align="center">
+  <img src="docs/shot-policy.png" alt="Value ranked by NPV with the policy switch" width="100%">
+</p>
+
+### 3. The delivery plan — section 05
 
 Five gates per case. Durations are computed from data readiness and feasibility, so a weak case
 buys a longer proof phase instead of a more optimistic plan. Parked cases are deliberately absent:
@@ -81,8 +88,8 @@ they are a backlog, not a roadmap.
 | Turn needs into use cases with value, priority and a plan | `value.py` (business case), `scoring.py` (weighted rule + guard rails), `workplan.py` |
 | Keep a case anchored to a business owner | `division` field on every case, shown on the card |
 | Steer delivery, hold scope | Gate exit criteria derived from the case; G1 fails it if it cannot beat baseline by 30% of the modelled effect |
-| Support adoption with clear narratives | Adoption assumption per case, plus the market map in section 03 |
-| Board and steering materials | Sections 01–02: portfolio on one page, value ranked, an explicit "stop these two" — and the policy slide a committee actually argues with |
+| Support adoption with clear narratives | Adoption assumption per case, plus the market map in section 01 |
+| Board and steering materials | Sections 02–03: portfolio on one page, value ranked, an explicit "stop these two" — and the policy slide a committee actually argues with |
 
 ## Where the geospatial work sits
 
@@ -164,9 +171,13 @@ tests/              51 tests, no test framework required
 - Countries missing any indicator are **left unassessed**, not imputed.
 - Tier cut-offs are a management decision, not a data-derived result, and the brief says so.
 
-The visual language follows DHL Group's brand system — DHL red `#D40511`, yellow `#FFCC00`, a
-1280 px grid, square corners, no gradients. The proprietary *Delivery* typeface is not
-redistributed; the brief uses the fallback stack DHL's own site declares,
+The layout borrows DHL Group's structure — the yellow hero band, a 1280 px grid, square corners,
+no gradients, hairline rules — and then turns the volume down. The band is butter `#F6E5BC` instead
+of `#FFCC00`; DHL red becomes a muted brick `#96493D` that carries the eyebrows, the links and the
+funded value; the map steps `#A15A46` → `#C89A7C` → `#EDD8BE`, with warm greys `#6F6A63` and
+`#C6BFB5` for the tiers beneath A and neutral grey for markets left unassessed. Nothing on the page
+is saturated enough to shout, and negative money stays grey on purpose. The proprietary *Delivery*
+typeface is not redistributed; the brief uses the fallback stack DHL's own site declares,
 `Helvetica Neue, Helvetica, Arial`.
 
 ## What I would change with real data
