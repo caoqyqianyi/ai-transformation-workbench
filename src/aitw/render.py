@@ -25,8 +25,8 @@ LINE = "#e3e3e3"
 ACCENT = "#d40511"
 TIER_COLOURS = {"A": "#d40511", "B": "#54585a", "C": "#bcbcbc"}
 PHASE_COLOURS = ["#f4cdd0", "#e9a0a5", "#d96b73", "#cd252d", "#9c0409"]
-WAVE_COLOURS = {1: "#d40511", 2: "#eda3a7", 3: "#f9dcdd"}
-NODATA = "#e8e8e8"
+WAVE_COLOURS = {1: "#d40511", 2: "#e2a24f", 3: "#f4e4c6"}
+NODATA = "#d7dde0"
 
 WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six",
          7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}
@@ -478,18 +478,20 @@ text{font-family:inherit}
 .pill-value{font-size:11.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
 
 /* ---- chip buttons ---- */
-.filters,.policy{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 30px}
-.policy{margin:0 0 16px}
-.filters button,.policy button,.lens button{font:inherit;font-size:13.5px;padding:10px 18px;
-border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.14s}
-.filters button:hover,.policy button:hover,.lens button:hover{border-color:var(--ink)}
+.filters,.policy,.lens{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 32px;
+margin:0 0 26px;border-bottom:1px solid var(--line)}
+.policy{margin-bottom:18px}
+.filters button,.policy button,.lens button{font:inherit;font-size:13px;letter-spacing:.01em;
+padding:8px 0 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;
+color:#8b8b8b;cursor:pointer;transition:color .14s,border-color .14s}
+.filters button:hover,.policy button:hover,.lens button:hover{color:var(--ink)}
+.filters button:focus-visible,.policy button:focus-visible,.lens button:focus-visible{
+outline:2px solid var(--red);outline-offset:3px}
 .filters button[aria-pressed="true"],.policy button[aria-pressed="true"],
-.lens button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.count{margin-left:6px;font-size:12.5px;color:var(--muted)}
+.lens button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
+.count{margin-left:auto;font-size:12px;color:var(--muted)}
 .policy-note{margin:0 0 26px;font-size:12.5px;line-height:1.5;color:var(--muted);max-width:70ch}
-.lens{display:inline-flex;gap:0;margin:0 0 18px}
-.lens button{border-right-width:0}
-.lens button:last-child{border-right-width:1px}
+.lens{margin:0 0 14px}
 
 /* ---- geospatial block ---- */
 .geo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:40px 0 0;
@@ -507,9 +509,10 @@ font-variant-numeric:tabular-nums}
 .geo-link{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
 .geo-link:hover{color:var(--red);border-bottom-color:var(--red)}
 .geo-method{margin:5px 0 0;font-size:13px;line-height:1.5;color:#5c5c5c}
-.geo-npv{font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.geo-npv span{display:block;font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.06em;
-text-transform:uppercase}
+.geo-npv{font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;
+white-space:nowrap}
+.geo-npv span{display:block;white-space:normal;font-size:11px;font-weight:400;color:var(--muted);
+letter-spacing:.06em;text-transform:uppercase}
 
 /* ---- case cards ---- */
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:10px}
